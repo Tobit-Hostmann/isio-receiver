@@ -1,7 +1,7 @@
-# ISIO Receiver – TechniSat ISIO ohne Cloud steuern und Aufnahmen programmieren
+# TechniSat ISIO Control – Receiver ohne Cloud steuern und Aufnahmen programmieren
 
 **Ersatz für die MyTechniSat- und TechniSat-CONNECT-App**, seit der TechniSat-Server nicht mehr
-erreichbar ist. Webseite: **https://tobit-hostmann.github.io/isio-receiver/**
+erreichbar ist.
 
 > **Kennst du das?**
 > - Die **MyTechniSat-App** oder **TechniSat CONNECT** findet den Receiver nicht mehr oder meldet
@@ -59,8 +59,8 @@ TechniCorder, TechniStar ISIO …) sollten ähnlich funktionieren – Rückmeldu
 ## Installation
 
 ```bash
-git clone https://github.com/Tobit-Hostmann/isio-receiver.git
-cd isio-receiver
+git clone https://github.com/Tobit-Hostmann/technisat-isio-control.git
+cd technisat-isio-control
 python3 einrichten.py
 ```
 
@@ -252,9 +252,21 @@ ISIO S2. The user interface is in German.
 
 ---
 
-## Lizenz
-MIT – siehe [LICENSE](LICENSE). Nicht mit TechniSat verbunden; „TechniSat", „ISIO" und „MyTechniSat"
-sind Marken ihrer Inhaber.
+## Lizenz und Rechtliches
+
+- **Lizenz:** MIT – siehe [LICENSE](LICENSE). Freie Nutzung, Änderung und Weitergabe; ohne Gewähr.
+- **Kein offizielles Produkt:** Privates, nicht-kommerzielles Hobbyprojekt, nicht mit der TechniSat Digital
+  GmbH verbunden und nicht von ihr unterstützt. „TechniSat", „ISIO", „DIGIT", „MyTechniSat" und „TechniSat
+  CONNECT" sind Marken ihrer Inhaber und werden nur genannt, um zu beschreiben, mit welchen Geräten das
+  Projekt funktioniert.
+- **Keine fremden Bestandteile:** Der Code nutzt nur die Python-Standardbibliothek und enthält keine Software,
+  Firmware oder Dateien von TechniSat. Am Receiver werden nur dessen eingebaute Heimnetz-Funktionen
+  (Netzwerk-Fernbedienung, UPnP/DLNA) benutzt.
+- **Programmdaten:** Werden beim Betrieb aus einer frei zugänglichen XMLTV-Quelle geladen (Standard:
+  epgshare01) und sind nicht Teil dieses Repositorys. Für deren Nutzung gelten die Bedingungen der Quelle;
+  die Quelle ist in `data/config.json` (`epg_url`) frei wählbar.
+- **Aufnahmen:** Nur für den privaten Gebrauch; es gelten die üblichen Regeln zur Privatkopie.
+- **Daten:** Alles läuft im eigenen Heimnetz. Das Projekt sendet keine Nutzungsdaten irgendwohin.
 
 ## Bekannte Grenzen
 - Der Server muss zur Aufnahmezeit laufen.
