@@ -48,7 +48,7 @@ TechniCorder, TechniStar ISIO …) sollten ähnlich funktionieren – Rückmeldu
 ## Installation
 
 ```bash
-git clone https://github.com/<konto>/isio-receiver.git
+git clone https://github.com/<konto>/isio-receiver.git   # Adresse siehe oben auf dieser Seite
 cd isio-receiver
 python3 einrichten.py
 ```
@@ -204,6 +204,10 @@ tests/             automatische Tests (simulierter Receiver, Medienserver, Home 
 ```
 
 Tests: `python3 -m unittest discover -s tests -t tests`
+
+## Lizenz
+MIT – siehe [LICENSE](LICENSE). Nicht mit TechniSat verbunden; „TechniSat", „ISIO" und „MyTechniSat"
+sind Marken ihrer Inhaber.
 
 ## Bekannte Grenzen
 - Der Server muss zur Aufnahmezeit laufen.
