@@ -1,0 +1,212 @@
+# ISIO Receiver – eigene Steuerung für TechniSat-ISIO-Receiver
+
+TechniSat-Receiver der ISIO-Reihe ließen sich früher mit der **MyTechniSat**- bzw.
+**TechniSat-CONNECT**-App programmieren – auch von unterwegs. Der dafür nötige TechniSat-Cloud-Dienst
+ist nicht mehr erreichbar („Die Gegenstelle antwortet nicht", im Receiver unter
+*Mobile Apps → Status: Fehler*).
+
+Dieses Projekt ist ein kleiner Server für dein Heimnetz, der das ersetzt – **ohne Cloud**:
+
+- 📺 **Programmübersicht** für rund 260 deutsche Sender über 5 Tage, sortiert wie dein Receiver
+- ⏺ **Aufnahmen mit einem Tipp:** Sendung antippen, Vor-/Nachlauf wählen, fertig. Der Server weckt den
+  Receiver rechtzeitig, schaltet um, startet die Aufnahme, beendet und speichert sie und schaltet ihn
+  danach wieder in den Standby, falls er vorher aus war. Die Aufnahme landet ganz normal auf der
+  Festplatte am Receiver.
+- 🎮 **Fernbedienung** im Browser bzw. auf dem Handy (Ein/Aus, Ziffern, Pfeile, OK, Menü, EPG,
+  Aufnahme, Stopp, Archiv, Lautstärke …)
+- 📂 **Liste der fertigen Aufnahmen** mit Datum, Länge und Größe
+- 📱 Läuft als **Web-App** auf Handy und Computer (aufs Homescreen bzw. ins Dock legbar)
+- 🔒 Optional **von unterwegs** erreichbar, dann mit Passwort
+
+Nur Python-Standardbibliothek (3.9+), keine Installation von Paketen nötig. Läuft auf jedem Rechner im
+Heimnetz, der dauerhaft an ist (Raspberry Pi, Mini-PC, NAS mit Python, Home-Server …).
+
+> Nicht von TechniSat. Inoffizielles Hobbyprojekt, Benutzung auf eigene Verantwortung.
+
+---
+
+## Getestet mit
+
+- **TechniSat DIGIT ISIO S2** (Software 2.64)
+
+Andere ISIO-Geräte mit „Mobile Apps"/Netzwerk-Fernbedienung (DIGIT ISIO S1/S3/S4, DigiCorder,
+TechniCorder, TechniStar ISIO …) sollten ähnlich funktionieren – Rückmeldungen sind willkommen.
+
+---
+
+## Vorbereitung am Receiver
+
+| Menü | Einstellung |
+|---|---|
+| Einstellungen → Sonderfunktionen → **Mobile Apps** | Fernbedienung **an**. Die Zahl bei „Kanal" ist die PIN (Standard `0000`). |
+| Einstellungen → Sonderfunktionen → **UPnP** | UPnP-Server **an**, „Live-Inhalte streamen" **an**, **UPnP-Medium = deine USB-Festplatte** (sonst bleibt die Aufnahmeliste leer) |
+| Einstellungen → Netzwerkeinstellungen | Am besten eine **feste IP-Adresse** (oder im Router fest zuweisen) |
+| Einstellungen → Energiesparen / Standby | Ein Standby, bei dem das **Netzwerk aktiv bleibt** („Schnellstart"). Im tiefen Standby ist der Receiver nicht erreichbar. |
+
+---
+
+## Installation
+
+```bash
+git clone https://github.com/<konto>/isio-receiver.git
+cd isio-receiver
+python3 einrichten.py
+```
+
+Der Assistent
+1. **sucht den Receiver** im Heimnetz,
+2. prüft die PIN der Netzwerk-Fernbedienung,
+3. speichert alles in `data/config.json`,
+4. lädt die Programmdaten und **übernimmt die Programmplätze direkt vom Receiver**,
+5. fragt optional nach Smart Plug und Zugriff von unterwegs,
+6. zeigt, wie du den Server startest und automatisch starten lässt.
+
+Starten:
+```bash
+python3 -I -B main.py
+```
+Dann im Browser `http://<rechner-im-heimnetz>:8080/` öffnen.
+
+Automatisch starten (Linux/macOS, ohne root; `run.sh` startet nur, wenn er nicht schon läuft):
+```bash
+(crontab -l 2>/dev/null; echo "@reboot sleep 30 && $PWD/run.sh"; echo "*/5 * * * * $PWD/run.sh") | crontab -
+```
+
+Programmplätze lassen sich jederzeit neu übernehmen: Tab **Receiver** → „Programmplätze vom Receiver
+übernehmen", oder einzeln über die Zahl neben dem Sendernamen ändern.
+
+---
+
+## Einstellungen
+
+`data/config.json` (Vorlage: [`config.example.json`](config.example.json)). Alle Werte lassen sich auch
+per Umgebungsvariable `TB_…` setzen.
+
+| Schlüssel | Bedeutung | Standard |
+|---|---|---|
+| `receiver_ip` | Adresse des Receivers. Leer = beim Start im Netz suchen. | `""` |
+| `rcu_pin` | PIN der Netzwerk-Fernbedienung | `"0000"` |
+| `ui_port` | Port der Web-App | `8080` |
+| `epg_url` | XMLTV-Quelle der Programmdaten | epgshare01 (DE) |
+| `home_assistant` | optionaler Smart Plug, siehe unten | aus |
+| `cloud_gateway` | optionale Cloud-Leitung, siehe unten | aus |
+
+Alle Laufzeitdaten (Aufnahmen, Programmplätze, Programmdaten, Logs, Passwort-Hash) liegen in `data/`.
+
+---
+
+## Optionale Erweiterungen
+
+Nichts davon ist für Aufnahmen nötig.
+
+### Von unterwegs erreichbar (z. B. Cloudflare-Tunnel)
+Die Web-App selbst hat keinen eingebauten Internetzugang – dafür eignet sich ein Tunnel, z. B.
+**Cloudflare Tunnel** (in Home Assistant als App/Add-on „Cloudflared", Eintrag bei „Zusätzliche Hosts":
+`receiver.deine-domain.de` → `http://<rechner>:8080`). Vorher ein Passwort setzen:
+```bash
+python3 set_password.py
+```
+Anfragen, die über Cloudflare kommen, brauchen dann eine Anmeldung (30 Tage gültig). **Ohne gesetztes
+Passwort ist der Zugang über Cloudflare komplett gesperrt.** Im Heimnetz gibt es keine Anmeldung.
+Andere Tunnel/Reverse-Proxys: Die Erkennung „von außen" basiert auf den Cloudflare-Kopfzeilen
+`Cf-Connecting-Ip`/`Cf-Ray` – für andere Lösungen ggf. `tb/auth.py` anpassen.
+
+### An/Standby-Anzeige über einen Smart Plug (Home Assistant)
+Wenn der Receiver an einer Steckdose mit Leistungsmessung hängt, die in Home Assistant eingebunden ist,
+zeigt die Web-App oben rechts dauerhaft „Receiver an · 10 W" bzw. „Receiver im Standby · 8 W".
+```json
+"home_assistant": {
+  "url": "http://homeassistant.local:8123",
+  "power_sensor": "sensor.receiver_steckdose_leistung",
+  "threshold_watts": 8.5
+}
+```
+Dazu in Home Assistant ein **langlebiges Zugriffstoken** anlegen (Profil → Sicherheit) und in
+`data/ha_token` speichern (`chmod 600`). Die Schwelle an deinen Receiver anpassen (Leistung an vs. Standby
+einmal ablesen). ⚠ Die Steckdose nie ausschalten lassen – sonst ist der Receiver stromlos.
+
+Ohne Smart Plug funktioniert alles genauso; die Zeitsteuerung erkennt an/Standby selbst (siehe unten).
+
+### Cloud-Leitung (nur für Bastler)
+Der Receiver versucht weiterhin, `https://www.techniaccess.de/tsd_proxy/device.yaws` zu erreichen.
+Mit einer DNS-Umleitung (z. B. Pi-hole: `www.techniaccess.de` → dieser Rechner) und
+`"cloud_gateway": {"enabled": true}` beantwortet dieser Server diese Anfragen (Port 443/80, braucht
+`tb_cert.pem`/`tb_key.pem`, siehe unten). Das hält nur die Verbindung offen – **Befehle über diesen Weg
+sind nicht entschlüsselt** (der bekannte Befehlssatz steht in `tb/protocol.py`). Für die Aufnahmen wird
+diese Leitung nicht gebraucht.
+```bash
+openssl req -x509 -newkey rsa:2048 -nodes -keyout tb_key.pem -out tb_cert.pem -days 3650 -subj "/CN=www.techniaccess.de"
+```
+
+---
+
+## Wie es funktioniert
+
+### Netzwerk-Fernbedienung (UDP 8090)
+ISIO-Receiver haben eine eingebaute Netzwerk-Fernbedienung – dieselbe, die die TechniSat-CONNECT-App im
+Heimnetz benutzt. Nachrichten sind XML-Texte mit abschließendem Null-Byte:
+
+| Zweck | Nachricht | Antwort |
+|---|---|---|
+| Suche (Broadcast) | `<deviceInformationRequest/>` | `<deviceInformationResponse name="…" serial="…">` |
+| Anmeldung | `<authenticationRequest pin="0000" />` | `<authenticationResponse result="SUCCESS" />` |
+| Taste | `<rcuButtonRequest code="N" state="pressed" />` + `state="released"` | Echo |
+
+Tastencodes (Auswahl): Ziffern 0–9, Ein/Aus **11**, Ton aus 12, P+ 18, P− 19, Zurück 20, EPG 23,
+Info 29, ▲ 30, ▼ 31, Menü 32, ◀ 34, ▶ 35, OK 36, **Aufnahme 43**, **Stopp 50**, Play/Pause 51,
+Archiv 65, Timer 67 – vollständig in [`tb/rcu.py`](tb/rcu.py).
+
+### Ablauf einer Aufnahme ([`tb/scheduler.py`](tb/scheduler.py))
+1. 2 Minuten vor Beginn (minus Vorlauf) prüfen, ob der Receiver an ist. Im Standby wird er durch Wählen
+   des Programmplatzes geweckt (Ziffern + OK wecken ihn; die Aufnahme-Taste wird im Standby ignoriert).
+   Ist er schon an, wird nichts gedrückt.
+2. Zum Beginn: Programmplatz wählen, 4 s warten, **Aufnahme**.
+3. Zum Ende (plus Nachlauf): **Stopp**, auf die Abfrage „verwerfen/speichern" warten, **OK** (= speichern).
+   War der Receiver vorher aus, wird er wieder in den Standby geschaltet.
+
+**An oder Standby?** Gerätesuche, Ports und DLNA-Status sehen in beiden Zuständen gleich aus. Verlässlich
+ist: Die DLNA-Lautstärke (Port 9000) folgt den Lautstärketasten nur, wenn der Receiver an ist. Die
+Zeitsteuerung tippt die Lautstärke deshalb kurz an und stellt sie sofort zurück.
+
+### Programmplätze und Aufnahmeliste (DLNA, Port 9100)
+Der Medienserver des Receivers liefert unter *Videos → TV-Liste* alle Sender in Programmplatz-Reihenfolge
+(daraus werden die Plätze übernommen) und unter *Eigene TV-Aufnahmen* die Aufnahmen.
+
+### Programmdaten
+Kommen aus einer frei zugänglichen XMLTV-Quelle (Standard: epgshare01, Deutschland), nicht vom Receiver.
+Regional- und Shopping-Sender fehlen dort teilweise – die lassen sich trotzdem über die Fernbedienung
+ansteuern.
+
+---
+
+## Aufbau
+
+```
+main.py            Start (Web-App + Zeitsteuerung; --gateway für die Cloud-Leitung)
+einrichten.py      Einrichtungs-Assistent
+set_password.py    Passwort für den Zugang von außen
+run.sh             Startskript für cron
+config.example.json
+tb/
+  config.py        Einstellungen (data/config.json + TB_*)
+  web.py           Web-App + JSON-API
+  rcu.py           Netzwerk-Fernbedienung, Gerätesuche, An/Aus-Probe
+  scheduler.py     Zeitsteuerung der Aufnahmen
+  channels.py      Programmplätze vom Receiver übernehmen
+  media.py         Aufnahmeliste (DLNA)
+  epg.py           Programmdaten (XMLTV)
+  store.py         Aufnahmen, Favoriten, Programmplätze (JSON)
+  auth.py          Anmeldung für Zugriffe über Cloudflare
+  ha.py            Smart-Plug-Anzeige (Home Assistant, optional)
+  gateway.py, hub.py, protocol.py   Cloud-Leitung (optional) und bekannter Cloud-Befehlssatz
+static/            Oberfläche (HTML/CSS/JS, Symbole, Manifest)
+tests/             automatische Tests (simulierter Receiver, Medienserver, Home Assistant …)
+```
+
+Tests: `python3 -m unittest discover -s tests -t tests`
+
+## Bekannte Grenzen
+- Der Server muss zur Aufnahmezeit laufen.
+- Nur eine Server-Aufnahme gleichzeitig.
+- Ist in der Stopp-Abfrage einmal „verwerfen" vorausgewählt, würde OK die Aufnahme löschen.
+- Fertige Aufnahmen sind große `.ts`-Dateien; zum Ansehen am besten am Receiver oder mit VLC.

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Receiver">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="icon" href="/static/icon-192.png">
+<title>Receiver</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img class="logo" src="/static/icon-192.png" alt="" aria-hidden="true">
+    <div>
+      <h1>Receiver</h1>
+      <p class="sub">TechniSat DIGIT ISIO S2</p>
+    </div>
+  </div>
+  <button id="statusPill" class="pill pill-unknown" type="button" data-goto="receiver">
+    <span class="dot"></span><span id="statusText">Verbinde …</span>
+  </button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" class="tab active" data-tab="programm"><span class="ti" aria-hidden="true">▦</span><span>Programm</span></button>
+  <button role="tab" class="tab" data-tab="aufnahmen"><span class="ti" aria-hidden="true">●</span><span>Aufnahmen</span> <span id="timerCount" class="count" hidden></span></button>
+  <button role="tab" class="tab" data-tab="receiver"><span class="ti" aria-hidden="true">◎</span><span>Receiver</span></button>
+</nav>
+
+
+<main>
+  <!-- PROGRAMM -->
+  <section id="tab-programm" class="panel active">
+    <div class="toolbar">
+      <div class="mbar">
+        <select id="mDay" aria-label="Tag"></select>
+        <select id="mTime" aria-label="Uhrzeit"></select>
+      </div>
+      <div id="days" class="chips" role="group" aria-label="Tag"></div>
+      <div class="tools">
+        <button class="btn ghost" id="jumpNow" type="button">Jetzt</button>
+        <button class="btn ghost" id="jumpPrime" type="button">20:15</button>
+        <label class="toggle"><input type="checkbox" id="allChannels"> Alle Sender</label>
+        <div class="search">
+          <input id="searchInput" type="search" placeholder="Sendung suchen …" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <div id="searchResults" class="search-results" hidden></div>
+    <div id="guideWrap" class="guide-wrap">
+      <div id="guideEmpty" class="empty" hidden></div>
+      <div id="guide" class="guide"></div>
+    </div>
+    <div id="mList" class="mlist"></div>
+  </section>
+
+  <!-- AUFNAHMEN -->
+  <section id="tab-aufnahmen" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>Zeitraum aufnehmen</h2>
+        <form id="manualForm" class="form">
+          <label>Sender
+            <select id="mChannel" required></select>
+          </label>
+          <div class="row">
+            <label>Datum <input id="mDate" type="date" required></label>
+            <label>Von <input id="mFrom" type="time" required></label>
+            <label>Bis <input id="mTo" type="time" required></label>
+          </div>
+          <label>Titel (optional) <input id="mTitle" type="text" maxlength="120" placeholder="z. B. Tatort"></label>
+          <p id="mHint" class="hint"></p>
+          <button class="btn primary" type="submit">Aufnahme planen</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Fertige Aufnahmen</h2>
+          <button class="btn ghost small" id="recReload" type="button">Neu laden</button>
+        </div>
+        <div id="recList" class="list"><p class="muted">Lade Liste vom Receiver …</p></div>
+        <div id="pastList" class="list"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Geplant</h2>
+      <div id="timerList" class="list"><p class="muted">Noch keine Aufnahmen geplant.</p></div>
+    </div>
+  </section>
+
+  <!-- RECEIVER -->
+  <section id="tab-receiver" class="panel">
+    <div class="card">
+      <div class="card-head">
+        <h2>Fernbedienung</h2>
+        <span id="rcuState" class="muted"></span>
+      </div>
+      <div class="rcu">
+        <div class="rcu-row">
+          <button class="key k-power" data-key="POWER" title="Ein/Aus">⏻</button>
+          <button class="key" data-key="MUTE">Ton aus</button>
+          <button class="key k-rec" data-key="REC">● Aufnahme</button>
+          <button class="key" data-key="STOP">■ Stopp</button>
+          <button class="key" data-key="PLAYPAUSE">▶❚❚</button>
+          <button class="key" data-key="PVR">Archiv</button>
+        </div>
+        <div class="rcu-main">
+          <div class="rcu-digits">
+            <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+            <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+            <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+            <button class="key" data-key="BACK">Zurück</button><button class="key" data-key="0">0</button><button class="key" data-key="INFO">Info</button>
+          </div>
+          <div class="rcu-nav">
+            <span></span><button class="key" data-key="UP">▲</button><span></span>
+            <button class="key" data-key="LEFT">◀</button><button class="key k-ok" data-key="OK">OK</button><button class="key" data-key="RIGHT">▶</button>
+            <button class="key" data-key="MENU">Menü</button><button class="key" data-key="DOWN">▼</button><button class="key" data-key="EPG">EPG</button>
+          </div>
+          <div class="rcu-side">
+            <button class="key" data-key="PROG_UP">P+</button><button class="key" data-key="VOL_UP">Vol+</button>
+            <button class="key" data-key="PROG_DOWN">P−</button><button class="key" data-key="VOL_DOWN">Vol−</button>
+          </div>
+        </div>
+        <div class="rcu-row colors">
+          <button class="key c-red" data-key="RED">&nbsp;</button><button class="key c-green" data-key="GREEN">&nbsp;</button>
+          <button class="key c-yellow" data-key="YELLOW">&nbsp;</button><button class="key c-blue" data-key="BLUE">&nbsp;</button>
+          <form id="slotJump" class="slot-jump"><input id="slotJumpNr" type="number" min="1" max="9999" placeholder="Platz"><button class="btn" type="submit">Umschalten</button></form>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Verbindung</h2>
+        <dl id="devInfo" class="kv"></dl>
+      </div>
+      <div class="card">
+        <h2>Programmdaten</h2>
+        <dl id="epgInfo" class="kv"></dl>
+        <div class="row">
+          <button class="btn ghost" id="epgRefresh" type="button">Jetzt neu laden</button>
+          <button class="btn ghost" id="slotImport" type="button">Programmplätze vom Receiver übernehmen</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Ereignisse</h2>
+        <label class="toggle"><input type="checkbox" id="evAll"> auch Server-Meldungen</label>
+      </div>
+      <ol id="events" class="events"></ol>
+    </div>
+    <details class="card experiment">
+      <summary><h2>Experiment: Rohantwort an den Receiver</h2></summary>
+      <p class="muted">Zum Entschlüsseln des Protokolls. Der Text wird dem Receiver als Antwort
+        auf seine nächste Abfrage von <code>device.yaws</code> geschickt. Was er danach meldet,
+        erscheint oben unter „Ereignisse“.</p>
+      <form id="rawForm" class="form">
+        <textarea id="rawPayload" rows="6" spellcheck="false" placeholder="&lt;?xml version=&quot;1.0&quot;?&gt;&#10;…"></textarea>
+        <div class="row">
+          <label>Content-Type <input id="rawType" type="text" value="text/xml"></label>
+          <button class="btn danger" type="submit">An Receiver senden</button>
+        </div>
+      </form>
+    </details>
+  </section>
+</main>
+
+<!-- Detail-Fenster -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <article class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <button class="close" type="button" data-close aria-label="Schließen">×</button>
+    <img id="dIcon" class="d-icon" alt="" hidden>
+    <p id="dMeta" class="d-meta"></p>
+    <h2 id="dTitle"></h2>
+    <p id="dSub" class="d-sub"></p>
+    <p id="dDesc" class="d-desc"></p>
+    <div class="rec-box">
+      <div class="row">
+        <label>Vorlauf
+          <select id="dPre"><option value="0">0 min</option><option value="2">2 min</option><option value="5" selected>5 min</option><option value="10">10 min</option></select>
+        </label>
+        <label>Nachlauf
+          <select id="dPost"><option value="0">0 min</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="20">20 min</option><option value="30">30 min</option></select>
+        </label>
+      </div>
+      <button id="dRecord" class="btn primary rec" type="button"><span class="rec-dot"></span>Aufnehmen</button>
+      <p id="dRecHint" class="hint"></p>
+    </div>
+  </article>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

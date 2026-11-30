@@ -1,0 +1,16 @@
+{
+  "receiver_ip": "192.168.1.50",
+  "rcu_pin": "0000",
+  "ui_port": 8080,
+
+  "home_assistant": {
+    "url": "",
+    "power_sensor": "",
+    "threshold_watts": 8.5
+  },
+
+  "cloud_gateway": {
+    "enabled": false,
+    "device_id": ""
+  }
+}

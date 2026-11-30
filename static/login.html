@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Receiver">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="icon" href="/static/icon-192.png">
+<title>Anmelden · Receiver</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="login-page">
+<main class="login">
+  <img src="/static/icon-192.png" alt="" class="login-icon">
+  <h1>Receiver</h1>
+  <p class="sub">TechniSat DIGIT ISIO S2</p>
+  <form method="post" action="/login" class="form">
+    <label>Passwort
+      <input type="password" name="password" autocomplete="current-password" autofocus required>
+    </label>
+    <p class="hint warn">{{MSG}}</p>
+    <button class="btn primary" type="submit">Anmelden</button>
+  </form>
+</main>
+</body>
+</html>
