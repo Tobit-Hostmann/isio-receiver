@@ -71,7 +71,8 @@ class RemoteControlTest(unittest.TestCase):
         self.assertEqual((KEYS["0"], KEYS["9"], KEYS["MUTE"], KEYS["BACK"], KEYS["INFO"]), (0, 9, 12, 20, 29))
         self.assertEqual((KEYS["MENU"], KEYS["OK"], KEYS["REC"], KEYS["STOP"], KEYS["TIMER"]), (32, 36, 43, 50, 67))
         self.assertEqual(KEYS["POWER"], 11)
-        self.assertEqual(len(KEYS), 69)
+        self.assertEqual(KEYS["OPT"], 41)
+        self.assertEqual(len(KEYS), 70)  # 68 Enum-Werte + Aliase POWER, OPT
 
     def test_info(self):
         self.assertIn('name="Digit ISIO S2"', rc_for(self.fake).info())
@@ -348,18 +349,78 @@ class SchedulerTest(unittest.TestCase):
         self.sched.tick()
         self.assertEqual(self.state(t), FEHLER)
 
-    def test_overlap_second_not_started(self):
+    def test_overlap_other_channel_waits_then_starts(self):
         self.store.set_slot("ZDF.de", 2)
         self.store.set_slot("RTL.de", 3)
-        a = self.add()
-        b = self.add(cid="RTL.de", start=1200, stop=2400, pre=0, post=0)
+        a = self.add()                                   # 10:00-60:00 + 10 min Nachlauf
+        b = self.add(cid="RTL.de", start=3600, stop=5400, pre=5, post=0)
+        self.clock[0] = self.T0 + 600
+        self.sched.tick()
+        self.clock[0] = self.T0 + 3600 - 300             # Vorlauf von b, a laeuft noch
+        self.sched.tick()
+        self.assertEqual(self.state(a), AUFNAHME)
+        self.assertNotEqual(self.state(b), FEHLER)
+        self.assertEqual([c for c in self.rcu.calls if c[0] == "channel"], [("channel", 2)])
+        self.clock[0] = self.T0 + 3600                   # echtes Ende a -> Nachlauf kuerzen, b starten
+        self.sched.tick()
+        self.assertEqual(self.state(a), BEENDET)
+        self.assertEqual(self.state(b), AUFNAHME)
+        self.assertEqual(self.rcu.calls[-4:], [("press", "STOP"), ("press", "OK"), ("channel", 3), ("press", "REC")])
+
+    def test_same_channel_runs_through(self):
+        self.rcu.power = "standby"
+        self.store.set_slot("ZDF.de", 2)
+        a = self.add(start=600, stop=3600, pre=5, post=10)
+        b = self.add(start=3600, stop=5400, pre=5, post=10)   # direkt danach, Vorlauf ueberlappt
+        c = self.add(start=5400 + 300, stop=7200, pre=0, post=0)  # 5 min Luecke nach b (inkl. Nachlauf egal)
+        self.clock[0] = self.T0 + 600 - 300 - 120
+        self.sched.tick()                                 # wecken
+        self.clock[0] = self.T0 + 600 - 300
+        self.sched.tick()                                 # a startet
+        self.clock[0] = self.T0 + 3600 - 300
+        self.sched.tick()                                 # Vorlauf b: nichts druecken
+        n = len(self.rcu.calls)
+        self.clock[0] = self.T0 + 3600 + 600              # Ende a: KEIN Stopp, b uebernimmt
+        self.sched.tick()
+        self.assertEqual(len(self.rcu.calls), n)
+        self.assertEqual(self.state(a), BEENDET)
+        self.assertEqual(self.state(b), AUFNAHME)
+        self.assertTrue(self.store.get(b["id"])["was_off"])
+        self.clock[0] = self.T0 + 5400 + 600              # Ende b: c beginnt 5 min nach b -> durchlaufen
+        self.sched.tick()
+        self.assertEqual(len(self.rcu.calls), n)
+        self.assertEqual(self.state(c), AUFNAHME)
+        self.clock[0] = self.T0 + 7200                    # Ende c: jetzt stoppen + Standby
+        self.sched.tick()
+        self.assertEqual(self.rcu.calls[n:], [("press", "STOP"), ("press", "OK"), ("press", "POWER")])
+        self.assertEqual(self.state(c), BEENDET)
+        self.assertEqual(self.rcu.power, "standby")
+        self.assertEqual([x for x in self.rcu.calls if x == ("press", "REC")], [("press", "REC")])
+
+    def test_annotate_chain(self):
+        from tb.scheduler import annotate_chain
+        a = self.add(cid="RTL.de", start=600, stop=3600, pre=5, post=10)
+        b = self.add(cid="P7.de", start=3600, stop=5400, pre=5, post=10)
+        c = self.add(cid="P7.de", start=5400, stop=7200, pre=5, post=10)
+        d = self.add(cid="P7.de", start=20000, stop=21000, pre=0, post=0)
+        ts = {t["id"]: t for t in annotate_chain(self.store.timers())}
+        self.assertEqual(ts[a["id"]]["chain_next"]["mode"], "umschalten")
+        self.assertEqual(ts[b["id"]]["chain_prev"]["id"], a["id"])
+        self.assertEqual(ts[b["id"]]["chain_next"], {"id": c["id"], "title": c["title"], "mode": "durch"})
+        self.assertEqual(ts[c["id"]]["chain_prev"]["mode"], "durch")
+        self.assertNotIn("chain_next", ts[c["id"]])
+        self.assertNotIn("chain_prev", ts[d["id"]])
+
+    def test_same_channel_big_gap_stops(self):
+        self.store.set_slot("ZDF.de", 2)
+        a = self.add(start=600, stop=1200, pre=0, post=0)
+        b = self.add(start=1200 + 1800, stop=4000, pre=0, post=0)  # 30 min Luecke
         self.clock[0] = self.T0 + 600
         self.sched.tick()
         self.clock[0] = self.T0 + 1200
         self.sched.tick()
-        self.assertEqual(self.state(a), AUFNAHME)
-        self.assertEqual(self.state(b), FEHLER)
-        self.assertEqual([c for c in self.rcu.calls if c[0] == "channel"], [("channel", 2)])
+        self.assertEqual(self.rcu.calls[-2:], [("press", "STOP"), ("press", "OK")])
+        self.assertNotEqual(self.state(b), AUFNAHME)
 
     def test_late_start_within_grace_and_missed(self):
         self.store.set_slot("ZDF.de", 2)

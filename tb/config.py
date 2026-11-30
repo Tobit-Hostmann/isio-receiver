@@ -25,6 +25,8 @@ DEFAULTS = {
     "ui_port": 8080,
     "epg_url": "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
     "epg_refresh_hours": 6,
+    # Tastenfolge des Knopfs "HbbTV" (DIGIT ISIO S2: Optionsmenue -> 3. Eintrag -> aus)
+    "hbbtv_keys": ["OPT", "OPT", "OPT", "UP", "OK"],
     "home_assistant": {
         "url": "",                 # z. B. http://homeassistant.local:8123
         "power_sensor": "",        # z. B. sensor.receiver_steckdose_leistung
@@ -81,6 +83,9 @@ UI_PORT = int(os.environ.get("TB_UI_PORT", CFG["ui_port"]))
 # Programmdaten (XMLTV, 5 Tage, ~260 deutsche Sender, frei abrufbar)
 EPG_URL = os.environ.get("TB_EPG_URL", CFG["epg_url"])
 EPG_REFRESH_HOURS = float(os.environ.get("TB_EPG_REFRESH_HOURS", CFG["epg_refresh_hours"]))
+
+# Knopf "HbbTV" in der Fernbedienung
+HBBTV_KEYS = [str(k) for k in CFG["hbbtv_keys"]]
 
 # Optional: Home Assistant (Smart Plug am Receiver, nur Anzeige an/Standby)
 HA_URL = os.environ.get("TB_HA_URL", _HA["url"])

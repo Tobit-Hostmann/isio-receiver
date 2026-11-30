@@ -178,6 +178,11 @@ class WebTest(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/rcu/press", {"key": "INFO"})[0], 200)
         self.assertEqual(self.call("POST", "/api/rcu/channel", {"number": 5})[0], 200)
         self.assertEqual(self.app.rcu.calls, [("press", "INFO"), ("channel", 5)])
+        self.app.rcu.calls.clear()
+        self.app.rcu_macro("HBBTV_AUS", wait=0)
+        self.assertEqual(self.app.rcu.calls, [("press", k) for k in ("OPT", "OPT", "OPT", "UP", "OK")])
+        self.assertEqual(self.call("POST", "/api/rcu/macro", {"name": "GIBTSNICHT"})[0], 400)
+        self.app.rcu.calls.clear()
         # Sofortaufnahme ohne Programmplatz -> 400, mit -> umschalten + REC
         self.assertEqual(self.call("POST", "/api/rcu/record-now", {"channel_id": "ZDF.de"})[0], 400)
 

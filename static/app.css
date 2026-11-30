@@ -158,6 +158,8 @@ textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; resize:
 .rcu-main { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
 .rcu-digits, .rcu-nav { display: grid; grid-template-columns: repeat(3, 58px); gap: 8px; }
 .rcu-side { display: grid; grid-template-columns: repeat(2, 58px); gap: 8px; }
+.rcu-right { display: flex; flex-direction: column; gap: 8px; }
+.rcu-opt { display: grid; grid-template-columns: repeat(3, 58px); gap: 8px; }
 .key { height: 44px; min-width: 58px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; font-weight: 600; font-size: 14px; }
 .key:hover { border-color: var(--accent); }
 .key:active, .key.pressed { transform: scale(.96); background: var(--accent-soft); }
@@ -175,6 +177,7 @@ textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; resize:
 .b-verpasst { background: var(--surface-2); color: var(--muted); }
 #recList { max-height: 560px; overflow: auto; }
 .t-note { display: block; color: var(--warn); font-size: 12px; }
+.t-chain { display: block; color: var(--accent); font-size: 12px; }
 .events .k-fernbedienung, .events .k-timer { color: var(--accent); }
 
 /* Detail-Fenster */
@@ -191,6 +194,8 @@ textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; resize:
 .rec-box { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
 .btn.rec { background: var(--rec); border-color: var(--rec); color: #fff; padding: 10px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.btn.rec.danger { background: transparent; border-color: var(--rec); color: #ffb3bb; }
+.btn.rec.danger .rec-dot { display: none; }
 
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 30; background: #222a35; border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); font-size: 14px; max-width: calc(100% - 40px); }
 .toast.err { border-color: var(--rec); }
@@ -214,6 +219,8 @@ textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; resize:
   .events li .k { display: none; }
   .rcu-digits, .rcu-nav { grid-template-columns: repeat(3, 1fr); flex: 1 1 100%; }
   .rcu-side { flex: 1 1 100%; grid-template-columns: repeat(4, 1fr); }
+  .rcu-right { flex: 1 1 100%; }
+  .rcu-opt { grid-template-columns: repeat(3, 1fr); }
   .slot-jump { margin-left: 0; }
 }
 
@@ -332,3 +339,93 @@ button, .btn, .key, .chip, .tab { -webkit-tap-highlight-color: transparent; touc
   #tab-aufnahmen .grid2 > .card:first-child { order: 2; }
 }
 @keyframes slideup { from { transform: translateY(40px); opacity: 0; } }
+
+/* ---------- PC/Mac-Ansicht (ab 900 px; Handy bleibt unveraendert) – 30.11.2026 ---------- */
+.rec-filter { display: none; }
+@media (min-width: 900px) {
+  /* Aufnahmen: links Geplant + Zeitraum, rechts fertige Aufnahmen in voller Hoehe */
+  #tab-aufnahmen.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+                          grid-template-rows: auto 1fr; align-items: start; }
+  #tab-aufnahmen .grid2 { display: contents; }
+  #tab-aufnahmen > .card { grid-column: 1; grid-row: 1; }
+  #tab-aufnahmen .grid2 > .card:first-child { grid-column: 1; grid-row: 2; }
+  #tab-aufnahmen .grid2 > .card:last-child { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 14px;
+                                             max-height: calc(100vh - 140px); overflow: auto; padding-top: 0; }
+  #tab-aufnahmen .grid2 > .card:last-child .card-head { position: sticky; top: 0; z-index: 1; background: var(--surface);
+                                                       padding: 14px 0 10px; margin-bottom: 0; gap: 10px; border-bottom: 1px solid var(--line); }
+  .rec-filter { display: block; flex: 1; max-width: 280px; margin-left: auto; background: var(--bg); border: 1px solid var(--line);
+                border-radius: 8px; padding: 6px 10px; color: var(--text); }
+  #recList { max-height: none; overflow: visible; }
+  #recList > .muted { margin: 10px 0 2px; }
+  /* fertige Aufnahmen kompakt: eine Zeile je Aufnahme */
+  #recList .t-item { display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "what when del";
+                     gap: 14px; padding: 7px 6px; border-radius: 6px; border-bottom: 0; }
+  #recList .t-item:nth-child(even) { background: rgba(255, 255, 255, .025); }
+  #recList .t-item:hover { background: var(--accent-soft); }
+  #recList .t-what { grid-area: what; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  #recList .t-what b { flex: 0 1 auto; min-width: 0; font-weight: 600; font-size: 14px; }
+  #recList .t-what span { flex: none; font-size: 12px; }
+  #recList .t-when { grid-area: when; width: auto; text-align: right; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  #recList .t-when small { display: inline; margin-left: 8px; }
+  #recList .t-item > a.btn { grid-area: del; padding: 3px 10px; }
+  /* Formular "Zeitraum aufnehmen" kompakt: Titel und Knopf in einer Zeile */
+  #manualForm { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  #manualForm > label:first-child, #manualForm > .row, #manualForm > .hint { grid-column: 1 / -1; }
+  #manualForm > .btn { align-self: end; padding: 7px 16px; }
+  #manualForm .row { flex-wrap: nowrap; }
+
+  /* Receiver: Fernbedienung links als echtes Geraet, Infos rechts */
+  #tab-receiver.active { display: grid; grid-template-columns: 380px minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+                         align-items: start; }
+  #tab-receiver > .card:first-child { grid-column: 1; grid-row: 1 / span 4;
+    background: linear-gradient(180deg, #232935 0%, #181c24 55%, #14171d 100%); border: 1px solid #2e3542;
+    border-radius: 34px; padding: 16px 22px 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06); }
+  #tab-receiver > .card:first-child .card-head { flex-direction: column; align-items: center; gap: 2px; margin-bottom: 12px; }
+  #tab-receiver > .card:first-child .card-head h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  #tab-receiver > .card:first-child .card-head .muted { margin: 0; font-size: 11.5px; }
+  #tab-receiver .grid2 { grid-column: 2; grid-row: 1; }
+  #tab-receiver > .card:not(:first-child):not(.experiment) { grid-column: 2; grid-row: 2; }
+  #tab-receiver > .experiment { grid-column: 2; grid-row: 3; }
+  #tab-receiver .events { max-height: calc(100vh - 420px); min-height: 200px; }
+
+  .rcu { gap: 12px; }
+  .rcu .key { min-width: 0; height: 38px; border-radius: 12px; background: #2a303c; border-color: #363e4c;
+              box-shadow: 0 2px 0 rgba(0, 0, 0, .45); font-size: 13.5px; }
+  .rcu .key:hover { border-color: var(--accent); }
+  .rcu .key:active, .rcu .key.pressed { transform: translateY(1px); box-shadow: none; }
+  /* oben: Ein/Aus, Ton aus, Aufnahme, Stopp, Play, Archiv als 3x2 */
+  .rcu > .rcu-row:first-child { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .rcu .k-power { color: #fff; background: #b8303c; border-color: #d4434f; font-size: 17px; }
+  .rcu .k-rec { color: #ff8a95; }
+  /* Ziffern oben; P+/P- links und Vol+/Vol- rechts neben dem Steuerkreuz; OPT-Reihe darunter */
+  .rcu-main { display: grid; grid-template-columns: 58px 1fr 58px; column-gap: 6px; row-gap: 12px; align-items: center;
+              grid-template-areas: "digits digits digits" "pu nav vu" "pd nav vd" "opt opt opt"; }
+  .rcu-digits { grid-area: digits; }
+  .rcu-nav { grid-area: nav; }
+  .rcu-right, .rcu-side { display: contents; }
+  .rcu-opt { grid-area: opt; }
+  .rcu-side .key[data-key="PROG_UP"] { grid-area: pu; align-self: end; }
+  .rcu-side .key[data-key="PROG_DOWN"] { grid-area: pd; align-self: start; }
+  .rcu-side .key[data-key="VOL_UP"] { grid-area: vu; align-self: end; }
+  .rcu-side .key[data-key="VOL_DOWN"] { grid-area: vd; align-self: start; }
+  .rcu-digits { grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
+  .rcu-digits .key { height: 38px; border-radius: 19px; font-size: 16px; }
+  /* Steuerkreuz rund */
+  .rcu-nav { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 14px; border-radius: 50%; aspect-ratio: 1;
+             width: 200px; margin: 0 auto; align-items: center; justify-items: center;
+             background: radial-gradient(circle, #222834 0 58%, #1b2029 59% 100%); border: 1px solid #323a48; }
+  .rcu-nav .key { width: 52px; height: 44px; border-radius: 14px; }
+  .rcu-nav .k-ok { width: 58px; height: 58px; border-radius: 50%; font-size: 16px; background: var(--accent); color: #06111f; border-color: var(--accent); }
+  .rcu-nav .key[data-key="MENU"], .rcu-nav .key[data-key="EPG"] { width: 54px; height: 30px; font-size: 12px; border-radius: 15px; align-self: end; }
+    .rcu-opt { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  /* P+/P- und Vol+/Vol- als Wippen */
+  .rcu-side .key { width: 58px; height: 46px; padding: 0; font-size: 14px; }
+  .rcu-side .key[data-key="PROG_UP"], .rcu-side .key[data-key="VOL_UP"] { border-radius: 20px 20px 6px 6px; }
+  .rcu-side .key[data-key="PROG_DOWN"], .rcu-side .key[data-key="VOL_DOWN"] { border-radius: 6px 6px 20px 20px; margin-top: -10px; }
+  .rcu-row.colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rcu-row.colors .key { height: 22px; border-radius: 11px; border: 0; box-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+  .rcu-row.colors .c-red { background: #c8323f; } .rcu-row.colors .c-green { background: #2f9e5b; }
+  .rcu-row.colors .c-yellow { background: #d6a623; } .rcu-row.colors .c-blue { background: #2f6fd6; }
+  .rcu-row.colors .slot-jump { grid-column: 1 / -1; margin: 2px 0 0; }
+  .rcu-row.colors .slot-jump input { flex: 1; width: auto; }
+}

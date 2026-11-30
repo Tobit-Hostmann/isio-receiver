@@ -12,7 +12,8 @@ from html import escape as html_escape
 
 from . import protocol
 from .auth import COOKIE, SESSION_DAYS, client_ip
-from .rcu import LABELS, RcuError
+from .rcu import LABELS, MACRO_WAIT, MACROS, RcuError
+from .scheduler import annotate_chain
 from .store import GESENDET, ValidationError
 
 MAX_JSON = 256 * 1024
@@ -99,6 +100,18 @@ class App:
     def rcu_press(self, key):
         codes = self._need_rcu().press(key)
         self.hub.event("fernbedienung", f"Taste {key} gedrueckt", codes=codes)
+        return {"ok": True}
+
+    def rcu_macro(self, name, wait=MACRO_WAIT):
+        if name not in MACROS:
+            raise ValidationError("Unbekannte Tastenfolge")
+        label, keys = MACROS[name]
+        rcu = self._need_rcu()
+        for i, k in enumerate(keys):
+            if i:
+                time.sleep(wait)
+            rcu.press(k)
+        self.hub.event("fernbedienung", f"{label}: {' '.join(keys)} gedrueckt")
         return {"ok": True}
 
     def rcu_channel(self, number):
@@ -302,7 +315,7 @@ def make_handler(app):
 
             if path == "/api/timers":
                 if method == "GET":
-                    return self._send(200, app.store.timers())
+                    return self._send(200, annotate_chain(app.store.timers()))
                 if method == "POST":
                     return self._send(201, app.create_timer(self._json_body()))
             m = re.fullmatch(r"/api/timers/([0-9a-f]{6,32})", path)
@@ -333,6 +346,8 @@ def make_handler(app):
                                                 "keys": [{"key": k, "label": v} for k, v in LABELS.items()]})
                     if path == "/api/rcu/press" and method == "POST":
                         return self._send(200, app.rcu_press(self._json_body().get("key")))
+                    if path == "/api/rcu/macro" and method == "POST":
+                        return self._send(200, app.rcu_macro(self._json_body().get("name")))
                     if path == "/api/rcu/channel" and method == "POST":
                         return self._send(200, app.rcu_channel(self._json_body().get("number")))
                     if path == "/api/rcu/record-now" and method == "POST":

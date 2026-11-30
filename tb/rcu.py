@@ -24,17 +24,31 @@ KEYS = {name: i for i, name in enumerate(
 # Ein/Aus: Die App belegt ihre Standby-Taste mit B_DRV_01 (=11), NICHT mit OFF (26).
 # Am Geraet bestaetigt: OFF (26) bewirkt nichts. FHEM-Modul nutzt fuer "onoff" ebenfalls 11.
 KEYS["POWER"] = KEYS["01"]
+# Option-Taste ("OPT"): B_DRV_HOOK (41), am Geraet bestaetigt 30.11.2026 (MORE/48 bewirkt nichts).
+KEYS["OPT"] = KEYS["HOOK"]
 
 # Fuer die Oberflaeche: Anzeigename je Taste (nur sinnvolle Tasten)
 LABELS = {
     "POWER": "Ein/Aus", "MUTE": "Ton aus", "VOL_UP": "Lauter", "VOL_DOWN": "Leiser",
     "PROG_UP": "P+", "PROG_DOWN": "P−", "MENU": "Menü", "BACK": "Zurück", "EPG": "EPG",
-    "INFO": "Info", "OK": "OK", "UP": "▲", "DOWN": "▼", "LEFT": "◀", "RIGHT": "▶",
+    "INFO": "Info", "OPT": "Option", "OK": "OK", "UP": "▲", "DOWN": "▼", "LEFT": "◀", "RIGHT": "▶",
     "RED": "Rot", "GREEN": "Grün", "YELLOW": "Gelb", "BLUE": "Blau", "REC": "● Aufnahme",
     "STOP": "■ Stopp", "PLAYPAUSE": "▶❚❚", "REWIND": "◀◀", "WIND": "▶▶", "PVR": "Archiv",
     "LIST": "Liste", "TXT": "Text", "TIMER": "Timer", "SLEEP": "Sleep", "NAV": "Navigator",
     **{str(i): str(i) for i in range(10)},
 }
+
+
+# Tastenfolgen fuer einen Knopf (Name -> (Anzeigename, Tasten)). Zwischen den Tasten MACRO_WAIT
+# Pause, damit das Menue mitkommt.
+# HbbTV: OPT oeffnet das Optionsmenue (DIGIT ISIO S2: Ton, Untertitel, HbbTV, Status, Hilfe), jedes
+# weitere OPT springt einen Eintrag weiter -> 3x OPT = HbbTV, daneben "an/aus"; UP waehlt "aus",
+# OK bestaetigt (am Geraet erprobt 30.11.2026). Bei anderen Geraeten in data/config.json unter
+# "hbbtv_keys" anpassbar.
+MACROS = {
+    "HBBTV_AUS": ("HbbTV", ["OPT", "OPT", "OPT", "UP", "OK"]),
+}
+MACRO_WAIT = 0.8
 
 
 class RcuError(Exception):
@@ -234,7 +248,7 @@ class RemoteControl(PowerMixin):
     @staticmethod
     def code(key):
         if isinstance(key, int):
-            if not 0 <= key < len(KEYS):
+            if not 0 <= key <= max(KEYS.values()):
                 raise RcuError(f"Unbekannter Tastencode {key}")
             return key
         k = str(key).upper()

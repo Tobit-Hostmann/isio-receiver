@@ -64,6 +64,19 @@ class StoreTest(unittest.TestCase):
         c = self.add(channel_id="VOX.de", start=NOW + 9000, stop=NOW + 9600, pre=0, post=0)
         self.assertEqual(c["conflicts"], [])
 
+    def test_simultaneous_other_channel_rejected(self):
+        self.add()                                            # ZDF 1:00-2:00
+        with self.assertRaises(ValidationError) as cm:        # RTL 1:30-2:30 -> gleichzeitig
+            self.add(channel_id="RTL.de", channel_name="RTL", start=NOW + 5400, stop=NOW + 9000)
+        self.assertIn("nur eine Sendung", str(cm.exception))
+        # gleicher Sender ueberlappend ist erlaubt (laeuft durch), direkt anschliessend auch
+        self.add(start=NOW + 5400, stop=NOW + 9000)
+        self.add(channel_id="RTL.de", start=NOW + 9000, stop=NOW + 9600)
+        # erledigte Aufnahmen blockieren nicht
+        t = self.add(channel_id="VOX.de", start=NOW + 20000, stop=NOW + 21000)
+        self.s.update_state(t["id"], "beendet")
+        self.add(channel_id="SAT1.de", start=NOW + 20000, stop=NOW + 21000)
+
     def test_delete_and_state(self):
         t = self.add()
         self.assertEqual(self.s.update_state(t["id"], "gesendet")["state"], "gesendet")

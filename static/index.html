@@ -83,6 +83,7 @@
       <div class="card">
         <div class="card-head">
           <h2>Fertige Aufnahmen</h2>
+          <input id="recFilter" class="rec-filter" type="search" placeholder="Aufnahmen durchsuchen …" autocomplete="off">
           <button class="btn ghost small" id="recReload" type="button">Neu laden</button>
         </div>
         <div id="recList" class="list"><p class="muted">Lade Liste vom Receiver …</p></div>
@@ -123,9 +124,14 @@
             <button class="key" data-key="LEFT">◀</button><button class="key k-ok" data-key="OK">OK</button><button class="key" data-key="RIGHT">▶</button>
             <button class="key" data-key="MENU">Menü</button><button class="key" data-key="DOWN">▼</button><button class="key" data-key="EPG">EPG</button>
           </div>
-          <div class="rcu-side">
-            <button class="key" data-key="PROG_UP">P+</button><button class="key" data-key="VOL_UP">Vol+</button>
-            <button class="key" data-key="PROG_DOWN">P−</button><button class="key" data-key="VOL_DOWN">Vol−</button>
+          <div class="rcu-right">
+            <div class="rcu-opt">
+              <button class="key" data-key="OPT">OPT</button><button class="key" data-macro="HBBTV_AUS" title="HbbTV aus: OPT 3x, hoch, OK">HbbTV</button><button class="key" data-key="NAV">NAV</button>
+            </div>
+            <div class="rcu-side">
+              <button class="key" data-key="PROG_UP">P+</button><button class="key" data-key="VOL_UP">Vol+</button>
+              <button class="key" data-key="PROG_DOWN">P−</button><button class="key" data-key="VOL_DOWN">Vol−</button>
+            </div>
           </div>
         </div>
         <div class="rcu-row colors">

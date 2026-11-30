@@ -24,7 +24,7 @@ from tb.auth import Auth  # noqa: E402
 from tb.ha import PlugMonitor  # noqa: E402
 from tb.hub import Hub  # noqa: E402
 from tb.media import MediaLibrary  # noqa: E402
-from tb.rcu import RemoteControl, discover  # noqa: E402
+from tb.rcu import MACROS, RemoteControl, discover  # noqa: E402
 from tb.scheduler import Scheduler  # noqa: E402
 from tb.store import Store  # noqa: E402
 from tb.web import App, serve  # noqa: E402
@@ -104,6 +104,7 @@ def main():
 
         threading.Thread(target=loop, daemon=True, name="epg").start()
 
+    MACROS["HBBTV_AUS"] = ("HbbTV", config.HBBTV_KEYS)
     store = Store(os.path.join(config.DATA_DIR, "zustand.json"), config.DEFAULT_FAVORITES)
 
     if (args.gateway or config.GATEWAY_ENABLED) and not args.no_gateway:

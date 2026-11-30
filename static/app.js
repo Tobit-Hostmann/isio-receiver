@@ -408,14 +408,23 @@
       img.src = p.icon.replace(/^http:/, "https:");
       img.onerror = () => { img.hidden = true; };
     } else img.hidden = true;
-    const already = recordedSet().has(timerKey(p.ch, p.start));
+    const planned = S.timers.find((t) => timerKey(t.channel_id, t.start) === timerKey(p.ch, p.start));
+    const active = planned && ["lokal", "gesendet", "bestaetigt"].includes(planned.state);
+    S.sheetTimer = active ? planned : null;
     const over = p.stop <= nowS();
     const btn = $("#dRecord");
-    btn.disabled = already || over;
-    btn.lastChild.textContent = already ? "Bereits geplant" : over ? "Schon gelaufen" : "Aufnehmen";
+    btn.disabled = (planned && !active) || (!planned && over);
+    btn.classList.toggle("danger", !!active);
+    btn.classList.toggle("primary", !active);
+    btn.lastChild.textContent = active ? "Planung löschen"
+      : planned ? (planned.state === "aufnahme" ? "Nimmt gerade auf" : "Bereits geplant")
+      : over ? "Schon gelaufen" : "Aufnehmen";
     const chan = S.channels.find((x) => x.id === p.ch);
     const hint = $("#dRecHint");
-    if (chan && chan.slot) {
+    if (planned) {
+      hint.className = "hint";
+      hint.textContent = [`Geplant mit ${planned.pre} min Vorlauf / ${planned.post} min Nachlauf.`].concat(chainText(planned)).join(" ");
+    } else if (chan && chan.slot) {
       hint.className = "hint";
       hint.textContent = p.start <= nowS()
         ? `Läuft gerade – der Server schaltet sofort auf Platz ${chan.slot} und drückt Aufnahme.`
@@ -427,18 +436,24 @@
     $("#sheet").hidden = false;
     btn.focus();
   }
-  function closeSheet() { $("#sheet").hidden = true; S.sheetProg = null; }
+  function closeSheet() { $("#sheet").hidden = true; S.sheetProg = null; S.sheetTimer = null; }
   $$("[data-close]").forEach((b) => b.addEventListener("click", closeSheet));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
 
   $("#dRecord").addEventListener("click", async () => {
     const p = S.sheetProg;
     if (!p) return;
+    if (S.sheetTimer) {
+      const t = S.sheetTimer;
+      try { await api("/api/timers/" + t.id, { method: "DELETE" }); closeSheet(); await afterTimerChange(); toast(`Planung „${t.title}“ gelöscht`); }
+      catch (e) { toast(e.message, true); }
+      return;
+    }
     try {
       const t = await api("/api/timers", { method: "POST", body: { programme: { ch: p.ch, start: p.start }, pre: Number($("#dPre").value), post: Number($("#dPost").value) } });
       closeSheet();
       await afterTimerChange();
-      toast(t.conflicts && t.conflicts.length ? `Geplant – überschneidet sich mit ${t.conflicts.length} anderer Aufnahme` : `„${t.title}“ geplant`);
+      toast(t.conflicts && t.conflicts.length ? `„${t.title}“ geplant – Vor-/Nachlauf überschneiden sich, wird ohne Lücke übergeben` : `„${t.title}“ geplant`);
     } catch (e) { toast(e.message, true); }
   });
 
@@ -466,9 +481,25 @@
     const ph = PHASE_LABEL[t.phase] && t.state !== "aufnahme" && t.state !== "beendet" ? `<span class="badge b-${t.phase}">${PHASE_LABEL[t.phase]}</span> ` : "";
     return `<div class="t-item"><div class="t-when">${esc(day(t.start))} ${tm(a)}–${tm(b)}${pad}</div>` +
       `<div class="t-what"><b>${esc(t.title)}</b><span>${esc(t.channel_name)}${slotOf(t.channel_id) ? " · Platz " + slotOf(t.channel_id) : " · <em>kein Programmplatz</em>"}</span>` +
-      (t.note && (t.state === "fehler" || t.state === "verpasst") ? `<span class="t-note">${esc(t.note)}</span>` : "") + `</div>` +
+      (t.note && (t.state === "fehler" || t.state === "verpasst") ? `<span class="t-note">${esc(t.note)}</span>` : "") +
+      chainText(t).map((x) => `<span class="t-chain">${esc(x)}</span>`).join("") + `</div>` +
       `<div>${ph}<span class="badge b-${esc(t.state)}">${esc(STATE_LABEL[t.state] || t.state)}</span></div>` +
       `<button class="btn small" type="button" data-del="${esc(t.id)}" aria-label="Löschen">Löschen</button></div>`;
+  }
+
+  // Uebergaenge zwischen Aufnahmen (vom Server berechnet, siehe scheduler.annotate_chain)
+  function chainText(t) {
+    const out = [];
+    const p = t.chain_prev, n = t.chain_next;
+    if (p) out.push(p.mode === "durch"
+      ? `↑ Kein Start: Die Aufnahme von „${p.title}“ läuft einfach weiter.`
+      : `↑ Startet direkt nach „${p.title}“ (dort wird der Nachlauf gekürzt und umgeschaltet).`);
+    else if (t.chained_from && t.state === "aufnahme") out.push("↑ Kein Start: läuft von der vorigen Aufnahme ohne Stopp weiter.");
+    if (n) out.push(n.mode === "durch"
+      ? `↓ Kein Stopp: Die Aufnahme läuft weiter in „${n.title}“ (eine Datei).`
+      : `↓ Am Ende sofort Umschalten auf „${n.title}“ (Nachlauf wird gekürzt).`);
+    else if (t.handed_to && t.state === "beendet") out.push("↓ " + (t.note || "lief ohne Stopp weiter in die nächste Aufnahme"));
+    return out;
   }
 
   async function afterTimerChange() {
@@ -574,7 +605,13 @@
       `<div class="t-item"><div class="t-when">${esc(fmtDate(it.date))}<small>${esc(fmtDur(it.duration))}${it.size ? " · " + fmtSize(it.size) : ""}</small></div>` +
       `<div class="t-what"><b>${esc(it.title)}</b><span>${it.nr ? "Nr. " + esc(it.nr) : ""}${it.channel ? " · " + esc(it.channel) : ""}</span></div>` +
       (it.url ? `<a class="btn small" href="${esc(it.url)}" target="_blank" rel="noopener">Datei</a>` : "") + `</div>`).join("");
+    filterRecordings();
   }
+  function filterRecordings() {
+    const q = ($("#recFilter").value || "").trim().toLowerCase();
+    $$("#recList .t-item").forEach((el) => { el.hidden = !!q && !el.textContent.toLowerCase().includes(q); });
+  }
+  $("#recFilter").addEventListener("input", filterRecordings);
   $("#recReload").addEventListener("click", () => loadRecordings(true));
   $$(".tab").forEach((b) => b.addEventListener("click", () => { if (b.dataset.tab === "aufnahmen") loadRecordings(false); }));
 
@@ -588,6 +625,12 @@
     const k = b.dataset.key;
     if ((k === "POWER" || k === "REC" || k === "STOP") && !confirm(`Taste „${b.textContent.trim()}“ wirklich drücken?`)) return;
     pressKey(k, b);
+  }));
+  $$(".key[data-macro]").forEach((b) => b.addEventListener("click", async () => {
+    b.classList.add("pressed");
+    try { await api("/api/rcu/macro", { method: "POST", body: { name: b.dataset.macro } }); toast(`${b.textContent.trim()} – gesendet`); }
+    catch (e) { toast(e.message, true); }
+    finally { b.classList.remove("pressed"); }
   }));
   $("#slotJump").addEventListener("submit", async (ev) => {
     ev.preventDefault();

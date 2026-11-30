@@ -19,6 +19,13 @@ BEENDET = "beendet"        # Server hat STOP gedrueckt
 VERPASST = "verpasst"      # Server lief zur Startzeit nicht / Programmplatz fehlte
 
 
+ACTIVE = (LOKAL, GESENDET, BESTAETIGT, AUFNAHME)
+
+
+def _hm(ts):
+    return time.strftime("%H:%M", time.localtime(ts))
+
+
 class ValidationError(ValueError):
     pass
 
@@ -153,6 +160,15 @@ class Store:
             for x in self._data["timers"]:
                 if x["channel_id"] == channel_id and x["start"] == start and x["stop"] == stop:
                     raise ValidationError("Diese Aufnahme ist schon geplant")
+            for x in self._data["timers"]:
+                # Der Receiver nimmt nur eine Sendung gleichzeitig auf. Ueberschneiden sich nur
+                # Vor-/Nachlauf, ist das erlaubt (Zeitsteuerung uebergibt nahtlos).
+                if (x.get("state") in ACTIVE and x["channel_id"] != channel_id
+                        and x["start"] < stop and start < x["stop"]):
+                    raise ValidationError(
+                        f"Geht nicht: gleichzeitig mit „{x['title']}“ ({x.get('channel_name', x['channel_id'])}, "
+                        f"{_hm(x['start'])}–{_hm(x['stop'])}). Der Receiver kann nur eine Sendung "
+                        "gleichzeitig aufnehmen.")
             conflicts = [x["id"] for x in self._data["timers"] if _overlap(x, t)]
             self._data["timers"].append(t)
             self._save()

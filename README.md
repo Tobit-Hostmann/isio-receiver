@@ -23,9 +23,13 @@ Dieses Projekt ist ein kleiner Server für dein Heimnetz, der das ersetzt – **
   Receiver rechtzeitig, schaltet um, startet die Aufnahme, beendet und speichert sie und schaltet ihn
   danach wieder in den Standby, falls er vorher aus war. Die Aufnahme landet ganz normal auf der
   Festplatte am Receiver.
+- 🔁 **Sendungen hintereinander** auf demselben Sender laufen **ohne Stopp durch** (eine Datei).
+  Bei einem anderen Sender wird am Sendungsende sofort umgeschaltet – ohne Lücke.
+- 🗑 **Planung löschen** direkt im Programm: rot markierte Sendung erneut antippen.
 - 🎮 **Fernbedienung** im Browser bzw. auf dem Handy (Ein/Aus, Ziffern, Pfeile, OK, Menü, EPG,
-  Aufnahme, Stopp, Archiv, Lautstärke …)
-- 📂 **Liste der fertigen Aufnahmen** mit Datum, Länge und Größe
+  Aufnahme, Stopp, Archiv, Lautstärke, **OPT**, **NAV** …) – am Computer im Look einer echten
+  Fernbedienung, mit Knopf **„HbbTV"** zum Abschalten von HbbTV mit einem Klick
+- 📂 **Liste der fertigen Aufnahmen** mit Datum, Länge und Größe, am Computer mit Suchfeld
 - 📱 Läuft als **Web-App** auf Handy und Computer (aufs Homescreen bzw. ins Dock legbar)
 - 🔒 Optional **von unterwegs** erreichbar, dann mit Passwort
 
@@ -33,6 +37,25 @@ Nur Python-Standardbibliothek (3.9+), keine Installation von Paketen nötig. Lä
 Heimnetz, der dauerhaft an ist (Raspberry Pi, Mini-PC, NAS mit Python, Home-Server …).
 
 > Nicht von TechniSat. Inoffizielles Hobbyprojekt, Benutzung auf eigene Verantwortung.
+
+---
+
+## Neu in Version 1.1
+
+- **Folgeaufnahmen laufen durch:** Zwei Sendungen direkt hintereinander auf demselben Sender (auch wenn
+  sich Vor- und Nachlauf überschneiden) werden nicht gestoppt und neu gestartet – die Aufnahme läuft
+  einfach weiter. In der Aufnahmeliste steht dann „Kein Stopp: läuft weiter in …".
+- **Anderer Sender direkt danach:** Am Ende der ersten Sendung wird deren Nachlauf gekürzt und sofort
+  umgeschaltet, damit von der zweiten nichts fehlt.
+- **Keine Doppelbelegung:** Zwei Sendungen zur selben Zeit auf verschiedenen Sendern lassen sich nicht
+  mehr planen (der Receiver nimmt über die Fernbedienung nur eine auf) – es gibt eine klare Meldung.
+- **Planung löschen** direkt im Detailfenster einer geplanten Sendung.
+- **Neue Tasten:** OPT (Optionsmenü), NAV (Navigator) und **HbbTV** (schaltet HbbTV über das
+  Optionsmenü aus).
+- **Neue Computer-Ansicht:** Aufnahmen zweispaltig (links geplant, rechts fertige Aufnahmen mit Suche),
+  Fernbedienung als echtes Gerät mit rundem Steuerkreuz. Auf dem Handy bleibt alles wie gewohnt.
+
+Update: Dateien ersetzen (Ordner `data/` behalten) und den Server neu starten.
 
 ---
 
@@ -99,6 +122,7 @@ per Umgebungsvariable `TB_…` setzen.
 | `rcu_pin` | PIN der Netzwerk-Fernbedienung | `"0000"` |
 | `ui_port` | Port der Web-App | `8080` |
 | `epg_url` | XMLTV-Quelle der Programmdaten | epgshare01 (DE) |
+| `hbbtv_keys` | Tastenfolge des Knopfs „HbbTV". Liegt HbbTV im Optionsmenü deines Geräts an anderer Stelle, hier anpassen (z. B. 2× `"OPT"` statt 3×). | `["OPT","OPT","OPT","UP","OK"]` |
 | `home_assistant` | optionaler Smart Plug, siehe unten | aus |
 | `cloud_gateway` | optionale Cloud-Leitung, siehe unten | aus |
 
@@ -164,8 +188,8 @@ Heimnetz benutzt. Nachrichten sind XML-Texte mit abschließendem Null-Byte:
 | Taste | `<rcuButtonRequest code="N" state="pressed" />` + `state="released"` | Echo |
 
 Tastencodes (Auswahl): Ziffern 0–9, Ein/Aus **11**, Ton aus 12, P+ 18, P− 19, Zurück 20, EPG 23,
-Info 29, ▲ 30, ▼ 31, Menü 32, ◀ 34, ▶ 35, OK 36, **Aufnahme 43**, **Stopp 50**, Play/Pause 51,
-Archiv 65, Timer 67 – vollständig in [`tb/rcu.py`](tb/rcu.py).
+Info 29, ▲ 30, ▼ 31, Menü 32, ◀ 34, ▶ 35, OK 36, **OPT 41**, **Aufnahme 43**, **Stopp 50**,
+Play/Pause 51, NAV 62, Archiv 65, Timer 67 – vollständig in [`tb/rcu.py`](tb/rcu.py).
 
 ### Ablauf einer Aufnahme ([`tb/scheduler.py`](tb/scheduler.py))
 1. 2 Minuten vor Beginn (minus Vorlauf) prüfen, ob der Receiver an ist. Im Standby wird er durch Wählen
@@ -174,6 +198,11 @@ Archiv 65, Timer 67 – vollständig in [`tb/rcu.py`](tb/rcu.py).
 2. Zum Beginn: Programmplatz wählen, 4 s warten, **Aufnahme**.
 3. Zum Ende (plus Nachlauf): **Stopp**, auf die Abfrage „verwerfen/speichern" warten, **OK** (= speichern).
    War der Receiver vorher aus, wird er wieder in den Standby geschaltet.
+4. **Folgeaufnahmen:** Beginnt auf demselben Sender höchstens 10 Minuten nach dem Ende die nächste
+   geplante Sendung (auch überlappend durch Vor-/Nachlauf), wird **nicht** gestoppt – die Aufnahme läuft
+   durch und gehört ab dann zur nächsten. Gestoppt wird erst am Ende der letzten. Bei einem anderen Sender
+   wird am echten Sendungsende der Nachlauf gekürzt, gespeichert und sofort umgeschaltet. Den Standby gibt
+   es erst nach der letzten Aufnahme.
 
 **An oder Standby?** Gerätesuche, Ports und DLNA-Status sehen in beiden Zuständen gleich aus. Verlässlich
 ist: Die DLNA-Lautstärke (Port 9000) folgt den Lautstärketasten nur, wenn der Receiver an ist. Die
@@ -236,6 +265,11 @@ Programmdaten kommen aus einer frei zugänglichen Quelle.
 Nein. Es wird nur die eingebaute Netzwerk-Fernbedienung und der Medienserver (UPnP/DLNA) benutzt,
 genau wie von der Original-App.
 
+**Kann ich zwei Sendungen gleichzeitig aufnehmen?**
+Nein. Die Netzwerk-Fernbedienung startet und stoppt immer die Aufnahme des gerade sichtbaren Programms.
+Deshalb lässt die App zwei gleichzeitige Sendungen auf verschiedenen Sendern gar nicht erst planen.
+Sendungen direkt hintereinander gehen aber problemlos – auf demselben Sender läuft die Aufnahme einfach durch.
+
 **Welche Receiver gehen?**
 Getestet mit dem DIGIT ISIO S2. Andere ISIO-Geräte mit „Mobile Apps" sollten ähnlich funktionieren.
 
@@ -270,6 +304,6 @@ ISIO S2. The user interface is in German.
 
 ## Bekannte Grenzen
 - Der Server muss zur Aufnahmezeit laufen.
-- Nur eine Server-Aufnahme gleichzeitig.
+- Nur eine Aufnahme gleichzeitig (Folgeaufnahmen auf demselben Sender laufen durch, eine Datei).
 - Ist in der Stopp-Abfrage einmal „verwerfen" vorausgewählt, würde OK die Aufnahme löschen.
 - Fertige Aufnahmen sind große `.ts`-Dateien; zum Ansehen am besten am Receiver oder mit VLC.
