@@ -1,4 +1,15 @@
-# ISIO Receiver – eigene Steuerung für TechniSat-ISIO-Receiver
+# ISIO Receiver – TechniSat ISIO ohne Cloud steuern und Aufnahmen programmieren
+
+**Ersatz für die MyTechniSat- und TechniSat-CONNECT-App**, seit der TechniSat-Server nicht mehr
+erreichbar ist. Webseite: **https://tobit-hostmann.github.io/isio-receiver/**
+
+> **Kennst du das?**
+> - Die **MyTechniSat-App** oder **TechniSat CONNECT** findet den Receiver nicht mehr oder meldet
+>   „**Die Gegenstelle antwortet nicht**".
+> - Im Receiver steht unter *Sonderfunktionen → Mobile Apps* „**Status: Fehler**".
+> - **Timer/Aufnahmen per App programmieren** geht nicht mehr, auch nicht von unterwegs.
+>
+> Dann ist das hier für dich. Es funktioniert komplett im eigenen Heimnetz, ganz ohne TechniSat-Cloud.
 
 TechniSat-Receiver der ISIO-Reihe ließen sich früher mit der **MyTechniSat**- bzw.
 **TechniSat-CONNECT**-App programmieren – auch von unterwegs. Der dafür nötige TechniSat-Cloud-Dienst
@@ -204,6 +215,42 @@ tests/             automatische Tests (simulierter Receiver, Medienserver, Home 
 ```
 
 Tests: `python3 -m unittest discover -s tests -t tests`
+
+## Häufige Fragen
+
+**Warum funktioniert die MyTechniSat-App bzw. TechniSat CONNECT nicht mehr?**
+Die App spricht mit dem Receiver über einen TechniSat-Server (`techniaccess.de`). Ist der nicht
+erreichbar, kann die App keine Timer mehr anlegen, und der Receiver zeigt unter *Mobile Apps* „Status:
+Fehler". Am Receiver oder am Router liegt das nicht.
+
+**Kann ich beim TechniSat ISIO noch Aufnahmen per Handy programmieren?**
+Ja, mit diesem Projekt: Sendung in der Programmübersicht antippen, der Server im Heimnetz erledigt den
+Rest über die Netzwerk-Fernbedienung des Receivers. Von unterwegs geht es zusätzlich über einen Tunnel
+(siehe oben).
+
+**Brauche ich dafür ein Konto, eine Cloud oder ein Abo?**
+Nein. Es läuft auf einem eigenen Rechner im Heimnetz (z. B. Raspberry Pi), nur mit Python. Die
+Programmdaten kommen aus einer frei zugänglichen Quelle.
+
+**Wird am Receiver etwas verändert oder neu aufgespielt?**
+Nein. Es wird nur die eingebaute Netzwerk-Fernbedienung und der Medienserver (UPnP/DLNA) benutzt,
+genau wie von der Original-App.
+
+**Welche Receiver gehen?**
+Getestet mit dem DIGIT ISIO S2. Andere ISIO-Geräte mit „Mobile Apps" sollten ähnlich funktionieren.
+
+---
+
+## English summary
+
+**Control TechniSat ISIO satellite receivers without the TechniSat cloud.** The MyTechniSat /
+TechniSat CONNECT apps stopped working because the TechniSat server is no longer reachable. This
+small, dependency-free Python server runs in your home network and gives you an EPG (programme guide),
+one-tap recording timers, a browser remote control and a list of recordings. It uses the receiver's
+built-in UDP network remote (port 8090) and its DLNA media server. Tested with the TechniSat DIGIT
+ISIO S2. The user interface is in German.
+
+---
 
 ## Lizenz
 MIT – siehe [LICENSE](LICENSE). Nicht mit TechniSat verbunden; „TechniSat", „ISIO" und „MyTechniSat"

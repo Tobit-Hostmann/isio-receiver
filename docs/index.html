@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechniSat ISIO ohne Cloud: Aufnahmen programmieren – Ersatz für MyTechniSat / TechniSat CONNECT</title>
+<meta name="description" content="MyTechniSat- oder TechniSat-CONNECT-App geht nicht mehr („Die Gegenstelle antwortet nicht“)? Kostenloser Ersatz für TechniSat-ISIO-Receiver: Programmübersicht, Aufnahmen per Handy, Fernbedienung im Browser – ohne Cloud, im eigenen Heimnetz.">
+<meta name="keywords" content="TechniSat, ISIO, MyTechniSat, TechniSat CONNECT, DIGIT ISIO S2, Gegenstelle antwortet nicht, Aufnahme programmieren, Timer, App funktioniert nicht, Server nicht erreichbar, techniaccess">
+<link rel="canonical" href="https://tobit-hostmann.github.io/isio-receiver/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TechniSat ISIO ohne Cloud steuern – Ersatz für MyTechniSat / TechniSat CONNECT">
+<meta property="og:description" content="Programmübersicht, Aufnahmen per Handy und Fernbedienung im Browser für TechniSat-ISIO-Receiver. Kostenlos, ohne Cloud.">
+<meta property="og:url" content="https://tobit-hostmann.github.io/isio-receiver/">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "ISIO Receiver",
+      "description": "Eigene Steuerung für TechniSat-ISIO-Receiver ohne TechniSat-Cloud: Programmübersicht, Aufnahmen per Netzwerk-Fernbedienung, Fernbedienung im Browser. Ersatz für MyTechniSat / TechniSat CONNECT.",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Linux, macOS, Windows (Python 3.9+)",
+      "softwareVersion": "1.0.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+      "url": "https://tobit-hostmann.github.io/isio-receiver/",
+      "downloadUrl": "https://github.com/Tobit-Hostmann/isio-receiver",
+      "inLanguage": "de"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Warum funktioniert die MyTechniSat-App bzw. TechniSat CONNECT nicht mehr?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Die App spricht mit dem Receiver über einen TechniSat-Server (techniaccess.de). Ist der nicht erreichbar, kann die App keine Timer mehr anlegen, und der Receiver zeigt unter Mobile Apps „Status: Fehler“. Am Receiver oder am Router liegt das nicht."}},
+        {"@type": "Question", "name": "Kann ich beim TechniSat ISIO noch Aufnahmen per Handy programmieren?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Ja, mit ISIO Receiver: Sendung in der Programmübersicht antippen, ein kleiner Server im Heimnetz weckt den Receiver, schaltet um, nimmt auf, speichert und schaltet ihn danach wieder in den Standby."}},
+        {"@type": "Question", "name": "Brauche ich dafür ein Konto, eine Cloud oder ein Abo?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Nein. Es läuft auf einem eigenen Rechner im Heimnetz, zum Beispiel einem Raspberry Pi, nur mit Python. Kostenlos und quelloffen (MIT-Lizenz)."}},
+        {"@type": "Question", "name": "Wird am Receiver etwas verändert?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Nein. Benutzt werden nur die eingebaute Netzwerk-Fernbedienung und der UPnP/DLNA-Medienserver des Receivers, genau wie von der Original-App."}},
+        {"@type": "Question", "name": "Welche TechniSat-Receiver werden unterstützt?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Getestet mit dem TechniSat DIGIT ISIO S2. Andere ISIO-Geräte mit „Mobile Apps“ (DIGIT ISIO S1/S3/S4, DigiCorder, TechniCorder, TechniStar ISIO) sollten ähnlich funktionieren."}}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1b1f24; --muted:#5b6470; --accent:#1f6feb; --line:#e3e6ea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1216; --card:#171b21; --text:#e6e9ee; --muted:#9aa4b1; --accent:#58a6ff; --line:#2a3039; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 10px; }
+  h3 { font-size: 1.05rem; margin: 22px 0 4px; }
+  p, li { color: var(--text); }
+  .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 24px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; }
+  .box ul { margin: 0; padding-left: 20px; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:12px 20px; border-radius:10px; margin: 20px 12px 0 0; }
+  .btn.alt { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 15px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  a { color: var(--accent); }
+  footer { margin-top: 50px; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>TechniSat ISIO ohne Cloud steuern und Aufnahmen programmieren</h1>
+  <p class="lead">Kostenloser Ersatz für die <strong>MyTechniSat</strong>- und <strong>TechniSat-CONNECT</strong>-App, seit der TechniSat-Server nicht mehr erreichbar ist.</p>
+
+  <div class="box">
+    <strong>Kennst du das?</strong>
+    <ul>
+      <li>Die App findet den Receiver nicht mehr oder meldet <strong>„Die Gegenstelle antwortet nicht“</strong>.</li>
+      <li>Im Receiver steht unter <em>Sonderfunktionen → Mobile Apps</em> <strong>„Status: Fehler“</strong>.</li>
+      <li><strong>Timer und Aufnahmen per Handy</strong> programmieren geht nicht mehr.</li>
+    </ul>
+  </div>
+
+  <a class="btn" href="https://github.com/Tobit-Hostmann/isio-receiver">Zum Projekt auf GitHub</a>
+  <a class="btn alt" href="https://github.com/Tobit-Hostmann/isio-receiver#installation">Installationsanleitung</a>
+
+  <h2>Was es kann</h2>
+  <ul>
+    <li><strong>Programmübersicht</strong> für rund 260 deutsche Sender über 5 Tage, sortiert wie dein Receiver.</li>
+    <li><strong>Aufnahmen mit einem Tipp:</strong> Der Server weckt den Receiver rechtzeitig, schaltet um, nimmt auf, speichert und schaltet ihn danach wieder in den Standby. Die Aufnahme landet ganz normal auf der Festplatte am Receiver.</li>
+    <li><strong>Fernbedienung</strong> im Browser und auf dem Handy.</li>
+    <li><strong>Liste der fertigen Aufnahmen</strong> mit Datum, Länge und Größe.</li>
+    <li>Läuft als <strong>Web-App</strong> auf iPhone, Android und Computer, optional auch von unterwegs mit Passwort.</li>
+  </ul>
+
+  <h2>So funktioniert es</h2>
+  <p>Ein kleiner Server läuft auf einem Rechner in deinem Heimnetz, der dauerhaft an ist (Raspberry Pi, Mini-PC, NAS mit Python). Er benutzt die <strong>eingebaute Netzwerk-Fernbedienung</strong> des Receivers und dessen <strong>UPnP/DLNA-Medienserver</strong>, also dieselben Wege wie die Original-App im Heimnetz. Am Receiver wird nichts verändert. Keine Cloud, kein Konto, kein Abo.</p>
+
+  <h2>Installation</h2>
+  <pre><code>git clone https://github.com/Tobit-Hostmann/isio-receiver.git
+cd isio-receiver
+python3 einrichten.py</code></pre>
+  <p>Der Assistent sucht den Receiver im Heimnetz, prüft die PIN und übernimmt die Programmplätze direkt vom Receiver. Nur Python 3.9+, keine zusätzlichen Pakete. <a href="https://github.com/Tobit-Hostmann/isio-receiver#vorbereitung-am-receiver">Einstellungen am Receiver</a></p>
+
+  <h2>Häufige Fragen</h2>
+  <h3>Warum funktioniert die MyTechniSat-App bzw. TechniSat CONNECT nicht mehr?</h3>
+  <p>Die App spricht mit dem Receiver über einen TechniSat-Server (<code>techniaccess.de</code>). Ist der nicht erreichbar, kann die App keine Timer mehr anlegen, und der Receiver zeigt unter <em>Mobile Apps</em> „Status: Fehler“. Am Receiver oder am Router liegt das nicht.</p>
+  <h3>Kann ich beim TechniSat ISIO noch Aufnahmen per Handy programmieren?</h3>
+  <p>Ja: Sendung in der Programmübersicht antippen, der Server im Heimnetz erledigt den Rest.</p>
+  <h3>Brauche ich ein Konto, eine Cloud oder ein Abo?</h3>
+  <p>Nein. Kostenlos und quelloffen (MIT-Lizenz).</p>
+  <h3>Welche Receiver werden unterstützt?</h3>
+  <p>Getestet mit dem <strong>TechniSat DIGIT ISIO S2</strong>. Andere ISIO-Geräte mit „Mobile Apps“ (DIGIT ISIO S1/S3/S4, DigiCorder, TechniCorder, TechniStar ISIO) sollten ähnlich funktionieren. Rückmeldungen gern als <a href="https://github.com/Tobit-Hostmann/isio-receiver/issues">Issue auf GitHub</a>.</p>
+
+  <h2 lang="en">English</h2>
+  <p lang="en">Control TechniSat ISIO satellite receivers without the TechniSat cloud. The MyTechniSat / TechniSat CONNECT apps stopped working because the TechniSat server is no longer reachable. This free, dependency-free Python server runs in your home network and provides a programme guide, one-tap recording timers, a browser remote control and a list of recordings. The interface is in German.</p>
+
+  <footer>Inoffizielles Hobbyprojekt, nicht mit TechniSat verbunden. „TechniSat“, „ISIO“ und „MyTechniSat“ sind Marken ihrer Inhaber.</footer>
+</main>
+</body>
+</html>
