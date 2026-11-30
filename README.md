@@ -48,7 +48,7 @@ TechniCorder, TechniStar ISIO …) sollten ähnlich funktionieren – Rückmeldu
 ## Installation
 
 ```bash
-git clone https://github.com/<konto>/isio-receiver.git   # Adresse siehe oben auf dieser Seite
+git clone https://github.com/Tobit-Hostmann/isio-receiver.git
 cd isio-receiver
 python3 einrichten.py
 ```
