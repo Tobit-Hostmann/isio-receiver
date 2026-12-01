@@ -1,0 +1,37 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie beschrieben
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! Bitte **keine Passwörter, Tokens oder Seriennummern** einfügen.
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du gemacht, was hast du erwartet, was ist stattdessen passiert?
+    validations:
+      required: true
+  - type: input
+    id: receiver
+    attributes:
+      label: Receiver und Software-Version
+      placeholder: "z. B. DIGIT ISIO S2, Software 2.64"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version dieses Projekts
+      placeholder: "z. B. v1.2.0 oder Commit"
+  - type: input
+    id: system
+    attributes:
+      label: Rechner und Python-Version
+      placeholder: "z. B. Raspberry Pi OS, Python 3.11"
+  - type: textarea
+    id: log
+    attributes:
+      label: Auszug aus data/ereignisse.log
+      render: text

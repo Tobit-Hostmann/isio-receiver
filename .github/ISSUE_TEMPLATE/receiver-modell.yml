@@ -1,0 +1,32 @@
+name: Receiver-Modell melden
+description: Du hast es mit einem anderen Receiver ausprobiert – egal ob es klappt oder nicht
+labels: ["receiver-modell"]
+body:
+  - type: input
+    id: modell
+    attributes:
+      label: Receiver-Modell
+      placeholder: "z. B. DIGIT ISIO S1"
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: Software-Version des Receivers
+      placeholder: "Menü → Info / Software"
+  - type: checkboxes
+    id: geht
+    attributes:
+      label: Was funktioniert?
+      options:
+        - label: Receiver wird gefunden (einrichten.py)
+        - label: Fernbedienung (Tasten kommen an)
+        - label: Programmplätze übernehmen
+        - label: Geplante Aufnahme startet und wird gespeichert
+        - label: Wecken aus dem Standby und zurück in den Standby
+        - label: Liste der fertigen Aufnahmen
+  - type: textarea
+    id: notizen
+    attributes:
+      label: Anmerkungen
+      description: Abweichende Tasten, Menüs, Fehlermeldungen …

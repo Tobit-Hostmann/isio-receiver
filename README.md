@@ -1,7 +1,17 @@
 # TechniSat ISIO Control – Receiver ohne Cloud steuern und Aufnahmen programmieren
 
-**Ersatz für die MyTechniSat- und TechniSat-CONNECT-App**, seit der TechniSat-Server nicht mehr
-erreichbar ist.
+**Sendung im Browser antippen – dein TechniSat-ISIO-Receiver nimmt sie auf. Ohne Cloud, als Ersatz für
+die MyTechniSat- und TechniSat-CONNECT-App.**
+
+![Demo: Programmübersicht, Sendung auswählen, Aufnahme planen, Aufnahmeliste und Fernbedienung](assets/demo.gif)
+
+**Ausprobieren ohne Receiver** – Demo mit simuliertem Receiver und echten Programmdaten, läuft nur auf
+deinem Rechner:
+```bash
+git clone https://github.com/Tobit-Hostmann/technisat-isio-control.git
+cd technisat-isio-control
+python3 -I -B demo.py        # dann http://127.0.0.1:8099/ öffnen
+```
 
 > **Kennst du das?**
 > - Die **MyTechniSat-App** oder **TechniSat CONNECT** findet den Receiver nicht mehr oder meldet
@@ -40,22 +50,10 @@ Heimnetz, der dauerhaft an ist (Raspberry Pi, Mini-PC, NAS mit Python, Home-Serv
 
 ---
 
-## Neu in Version 1.1
+## Was ist neu?
 
-- **Folgeaufnahmen laufen durch:** Zwei Sendungen direkt hintereinander auf demselben Sender (auch wenn
-  sich Vor- und Nachlauf überschneiden) werden nicht gestoppt und neu gestartet – die Aufnahme läuft
-  einfach weiter. In der Aufnahmeliste steht dann „Kein Stopp: läuft weiter in …".
-- **Anderer Sender direkt danach:** Am Ende der ersten Sendung wird deren Nachlauf gekürzt und sofort
-  umgeschaltet, damit von der zweiten nichts fehlt.
-- **Keine Doppelbelegung:** Zwei Sendungen zur selben Zeit auf verschiedenen Sendern lassen sich nicht
-  mehr planen (der Receiver nimmt über die Fernbedienung nur eine auf) – es gibt eine klare Meldung.
-- **Planung löschen** direkt im Detailfenster einer geplanten Sendung.
-- **Neue Tasten:** OPT (Optionsmenü), NAV (Navigator) und **HbbTV** (schaltet HbbTV über das
-  Optionsmenü aus).
-- **Neue Computer-Ansicht:** Aufnahmen zweispaltig (links geplant, rechts fertige Aufnahmen mit Suche),
-  Fernbedienung als echtes Gerät mit rundem Steuerkreuz. Auf dem Handy bleibt alles wie gewohnt.
-
-Update: Dateien ersetzen (Ordner `data/` behalten) und den Server neu starten.
+Siehe [CHANGELOG.md](CHANGELOG.md). Update: Dateien ersetzen (Ordner `data/` behalten) und den Server
+neu starten.
 
 ---
 
@@ -224,6 +222,7 @@ ansteuern.
 ```
 main.py            Start (Web-App + Zeitsteuerung; --gateway für die Cloud-Leitung)
 einrichten.py      Einrichtungs-Assistent
+demo.py            Ausprobieren ohne Receiver (simulierter Receiver)
 set_password.py    Passwort für den Zugang von außen
 run.sh             Startskript für cron
 config.example.json
@@ -285,6 +284,14 @@ built-in UDP network remote (port 8090) and its DLNA media server. Tested with t
 ISIO S2. The user interface is in German.
 
 ---
+
+## Mitmachen
+
+Fragen und Erfahrungen mit anderen Receivern gern in den
+[Discussions](https://github.com/Tobit-Hostmann/technisat-isio-control/discussions), Fehler als
+[Issue](https://github.com/Tobit-Hostmann/technisat-isio-control/issues/new/choose). Wie du Code beisteuerst,
+steht in [CONTRIBUTING.md](CONTRIBUTING.md). Gute Einstiegsaufgaben sind mit
+[`good first issue`](https://github.com/Tobit-Hostmann/technisat-isio-control/labels/good%20first%20issue) markiert.
 
 ## Lizenz und Rechtliches
 
