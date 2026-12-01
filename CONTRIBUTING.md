@@ -42,7 +42,7 @@ Aufbau in Kürze (Details im [README](README.md#aufbau)):
 
 - **Keine externen Pakete.** Alles muss mit der Python-Standardbibliothek ab 3.9 laufen.
 - **Tests:** Neue Logik bekommt einen Test, und `python3 -I -B -m unittest discover -s tests -t tests`
-  muss grün sein.
+  muss grün sein. GitHub prüft das bei jedem Pull Request automatisch (Python 3.9, 3.11, 3.13).
 - **Oberfläche:** Bitte nur gezielte Änderungen – bestehende Ansichten nicht umbauen, ohne es vorher in
   einem Issue abzusprechen. Handy und Computer prüfen.
 - **Am Receiver vorsichtig:** Code, der Tasten drückt, darf den Receiver nie versehentlich ausschalten

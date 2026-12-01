@@ -1,5 +1,7 @@
 # TechniSat ISIO Control – Receiver ohne Cloud steuern und Aufnahmen programmieren
 
+[![Tests](https://github.com/Tobit-Hostmann/technisat-isio-control/actions/workflows/tests.yml/badge.svg)](https://github.com/Tobit-Hostmann/technisat-isio-control/actions/workflows/tests.yml)
+
 **Sendung im Browser antippen – dein TechniSat-ISIO-Receiver nimmt sie auf. Ohne Cloud, als Ersatz für
 die MyTechniSat- und TechniSat-CONNECT-App.**
 
