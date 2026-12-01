@@ -12,15 +12,14 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Offizielle Python-Container: so laeuft auch die aelteste unterstuetzte Version (3.9)
+    container: python:${{ matrix.python-version }}
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.9", "3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
       - name: Syntax check
         run: python -m compileall -q main.py einrichten.py set_password.py tb tests
       - name: Unit tests
